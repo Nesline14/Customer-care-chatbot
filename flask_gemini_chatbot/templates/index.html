@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Customer Support Assistant</title>
+    <!-- Bootstrap 5 CSS CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <!-- Bootstrap Icons CDN -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <style>
+        /* Sleek Interface Design Accents */
+        :root {
+            --bs-primary: #2563eb;
+            --bs-primary-rgb: 37, 99, 235;
+        }
+        body {
+            background-color: #f8fafc;
+            color: #1e293b;
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+        .bg-slate-900 {
+            background-color: #0f172a !important;
+        }
+        .bg-slate-800 {
+            background-color: #1e293b !important;
+        }
+        .bg-slate-100 {
+            background-color: #f1f5f9 !important;
+        }
+        .bg-slate-50 {
+            background-color: #f8fafc !important;
+        }
+        .border-slate-200 {
+            border-color: #e2e8f0 !important;
+        }
+        .text-slate-400 {
+            color: #94a3b8 !important;
+        }
+        .text-slate-500 {
+            color: #64748b !important;
+        }
+        .text-slate-900 {
+            color: #0f172a !important;
+        }
+        .rounded-2xl {
+            border-radius: 1rem !important;
+        }
+        .rounded-xl {
+            border-radius: 0.75rem !important;
+        }
+        .ai-bubble {
+            border-top-left-radius: 0.25rem !important;
+        }
+        .user-bubble {
+            border-top-right-radius: 0.25rem !important;
+        }
+        .chat-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .chat-scroll::-webkit-scrollbar-track {
+            background: #f8fafc;
+        }
+        .chat-scroll::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            background-color: #34d399;
+            border-radius: 50%;
+            display: inline-block;
+            box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.7);
+            animation: pulse-emerald 2s infinite;
+        }
+        @keyframes pulse-emerald {
+            0% {
+                transform: scale(0.95);
+                box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.7);
+            }
+            70% {
+                transform: scale(1);
+                box-shadow: 0 0 0 6px rgba(52, 211, 153, 0);
+            }
+            100% {
+                transform: scale(0.95);
+                box-shadow: 0 0 0 0 rgba(52, 211, 153, 0);
+            }
+        }
+        .dot-bounce {
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background-color: #2563eb;
+            display: inline-block;
+            animation: bounce-anim 1.4s infinite ease-in-out both;
+        }
+        .dot-bounce:nth-child(1) { animation-delay: -0.32s; }
+        .dot-bounce:nth-child(2) { animation-delay: -0.16s; }
+        @keyframes bounce-anim {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1.0); }
+        }
+        .suggestion-chip {
+            transition: all 0.2s ease-in-out;
+            background-color: #ffffff;
+            border: 1px solid #e2e8f0;
+            color: #475569;
+            font-size: 0.8125rem;
+        }
+        .suggestion-chip:hover {
+            background-color: #eff6ff;
+            border-color: #bfdbfe;
+            color: #1d4ed8;
+            transform: translateY(-1px);
+        }
+    </style>
+</head>
+<body class="d-flex flex-column min-vh-100 bg-slate-50">
+
+    <!-- Top Navigation Bar -->
+    <nav class="navbar navbar-expand-lg bg-white border-bottom border-slate-200 py-3 shadow-sm" id="main-nav">
+        <div class="container" style="max-width: 960px;">
+            <a class="navbar-brand d-flex align-items-center gap-2 fw-bold text-slate-900 tracking-tight" href="/" id="brand-link">
+                <div class="bg-primary text-white rounded-3 d-flex align-items-center justify-content-center" style="width: 34px; height: 34px;" id="brand-icon-box">
+                    <i class="bi bi-chat-square-text-fill fs-6" id="brand-icon"></i>
+                </div>
+                <span>GeminiSupport AI</span>
+            </a>
+            
+            <div class="d-flex align-items-center gap-3" id="nav-right">
+                <span class="badge bg-slate-100 text-slate-500 border border-slate-200 rounded-pill px-3 py-1 fw-medium small" id="nav-subtitle">
+                    v1.0 Demo
+                </span>
+                <div class="rounded-circle bg-slate-100 border border-slate-200 text-slate-600 fw-bold d-flex align-items-center justify-content-center" style="width: 34px; height: 34px; font-size: 11px;" id="user-avatar-tag">
+                    AD
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <main class="container my-auto py-4" style="max-width: 960px;" id="main-container">
+        <!-- Chat Card with Sleek Interface styling -->
+        <div class="card bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden" id="chat-card">
+            
+            <!-- Dark Sleek Card Header -->
+            <div class="bg-slate-900 px-4 py-3 px-md-5 py-md-4 d-flex justify-content-between align-items-center" id="chat-header">
+                <div>
+                    <h1 class="h6 mb-0 fw-semibold text-white d-flex align-items-center gap-2">
+                        AI Customer Support Assistant
+                    </h1>
+                    <p class="text-slate-400 small mb-0 mt-0.5">Powered by Google Gemini + Flask</p>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <span class="pulse-dot"></span>
+                    <span class="text-slate-400 small fw-medium text-uppercase tracking-wider" style="font-size: 0.75rem;">System Ready</span>
+                </div>
+            </div>
+
+            <!-- Quick Suggestions for Demo -->
+            <div class="bg-slate-100 border-bottom border-slate-200 px-4 py-2.5 d-flex gap-2 overflow-auto flex-nowrap align-items-center" id="suggestions-bar">
+                <span class="small text-slate-500 text-nowrap fw-semibold me-1">
+                    <i class="bi bi-stars text-primary me-1"></i>Try:
+                </span>
+                <button type="button" class="btn btn-sm rounded-pill text-nowrap py-1 px-3 suggestion-chip shadow-xs">
+                    What is your warranty policy?
+                </button>
+                <button type="button" class="btn btn-sm rounded-pill text-nowrap py-1 px-3 suggestion-chip shadow-xs">
+                    My name is Rahul.
+                </button>
+                <button type="button" class="btn btn-sm rounded-pill text-nowrap py-1 px-3 suggestion-chip shadow-xs">
+                    How do I troubleshoot connection issues?
+                </button>
+                <button type="button" class="btn btn-sm rounded-pill text-nowrap py-1 px-3 suggestion-chip shadow-xs">
+                    I need help with a refund.
+                </button>
+            </div>
+
+            <!-- Chat Messages Container -->
+            <div class="card-body p-4 p-md-5 bg-slate-50 chat-scroll overflow-y-auto" id="chat-messages" style="height: 440px;">
+                <!-- Initial Welcome AI Bubble -->
+                <div class="d-flex mb-4 align-items-start gap-3" id="welcome-message-row">
+                    <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center flex-shrink-0 shadow-sm" style="width: 36px; height: 36px;" id="bot-avatar-init">
+                        <i class="bi bi-robot fs-6"></i>
+                    </div>
+                    <div class="bg-white border border-slate-200 rounded-2xl ai-bubble p-4 text-slate-800 shadow-sm" style="max-width: 80%;" id="welcome-bubble">
+                        <p class="fw-semibold text-primary mb-1 small">Gemini Support</p>
+                        <p class="mb-0 text-sm leading-relaxed">Hello! I am your AI Customer Support Assistant for <strong>TechFlow Solutions</strong>. How can I help you today with your product questions, warranty information, orders, or troubleshooting?</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sleek Thinking / Loading Indicator -->
+            <div class="px-4 py-2 bg-slate-50 border-top border-slate-100 d-none text-center" id="loading-indicator">
+                <div class="bg-blue-50 text-primary px-3 py-1.5 rounded-pill small fw-medium border border-blue-100 d-inline-flex align-items-center gap-2 shadow-xs">
+                    <div class="d-flex gap-1 align-items-center">
+                        <span class="dot-bounce"></span>
+                        <span class="dot-bounce"></span>
+                        <span class="dot-bounce"></span>
+                    </div>
+                    <span>Gemini is thinking...</span>
+                </div>
+            </div>
+
+            <!-- Error Banner -->
+            <div class="px-4 py-2 bg-danger-subtle text-danger border-top border-danger-subtle small d-none" id="error-banner">
+                <div class="d-flex align-items-center justify-content-between">
+                    <span id="error-message-text"><i class="bi bi-exclamation-triangle-fill me-1"></i> An error occurred.</span>
+                    <button type="button" class="btn-close btn-close-sm" id="close-error-btn" aria-label="Close"></button>
+                </div>
+            </div>
+
+            <!-- Chat Input Area with Sleek Style -->
+            <div class="card-footer bg-white p-4 border-top border-slate-200" id="chat-footer">
+                <form id="chat-form" class="d-flex gap-2">
+                    <input 
+                        type="text" 
+                        class="form-control bg-slate-50 border-slate-200 rounded-xl px-4 py-3 text-sm shadow-none" 
+                        id="user-input" 
+                        placeholder="Type your message here..." 
+                        aria-label="User Message"
+                        autocomplete="off"
+                        required
+                    >
+                    <button type="submit" class="btn btn-primary px-4 py-3 rounded-xl text-sm fw-semibold shadow-sm d-flex align-items-center gap-2 flex-shrink-0" id="send-btn">
+                        <span>Send Message</span>
+                        <i class="bi bi-arrow-right-short fs-5"></i>
+                    </button>
+                </form>
+                
+                <!-- Sleek Centered Clear Conversation Button -->
+                <div class="d-flex justify-content-center mt-3">
+                    <button type="button" class="btn btn-link text-slate-400 text-decoration-none small text-uppercase tracking-widest fw-medium d-flex align-items-center gap-1 p-0 hover-text-slate-600" id="clear-chat-btn">
+                        <i class="bi bi-trash3 me-1"></i> Clear Conversation
+                    </button>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Academic / Demo Note Footer -->
+        <footer class="mt-4 px-3 py-2 bg-white rounded-3 border border-slate-200 d-flex flex-column flex-sm-row align-items-center justify-content-between text-slate-400 small" id="demo-footer">
+            <span class="text-uppercase tracking-widest font-monospace" style="font-size: 0.7rem;">&copy; 2024 TechFlow AI Lab</span>
+            <span class="text-uppercase tracking-widest font-monospace" style="font-size: 0.7rem;">Academic Demonstration</span>
+            <span class="text-uppercase tracking-widest font-monospace text-emerald-600" style="font-size: 0.7rem;"><i class="bi bi-link-45deg me-1"></i>API Connected</span>
+        </footer>
+    </main>
+
+    <!-- Bootstrap 5 Bundle JS CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+
+    <!-- Native Browser JavaScript -->
+    <script>
+        // DOM Elements
+        const chatForm = document.getElementById('chat-form');
+        const userInput = document.getElementById('user-input');
+        const sendBtn = document.getElementById('send-btn');
+        const chatMessages = document.getElementById('chat-messages');
+        const loadingIndicator = document.getElementById('loading-indicator');
+        const errorBanner = document.getElementById('error-banner');
+        const errorMessageText = document.getElementById('error-message-text');
+        const closeErrorBtn = document.getElementById('close-error-btn');
+        const clearChatBtn = document.getElementById('clear-chat-btn');
+        const suggestionChips = document.querySelectorAll('.suggestion-chip');
+
+        // Scroll chat container to bottom
+        function scrollToBottom() {
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        // Format message text (preserves line breaks and basic formatting)
+        function formatMessageText(text) {
+            if (!text) return '';
+            // Escape HTML entities to prevent XSS
+            const div = document.createElement('div');
+            div.textContent = text;
+            let safeText = div.innerHTML;
+
+            // Convert markdown bold (**text**) to <strong>text</strong>
+            safeText = safeText.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+
+            // Convert line breaks
+            safeText = safeText.replace(/\n/g, '<br>');
+            return safeText;
+        }
+
+        // Append User Message Bubble
+        function appendUserMessage(text) {
+            const row = document.createElement('div');
+            row.className = 'd-flex mb-4 justify-content-end align-items-start gap-3';
+            row.innerHTML = `
+                <div class="bg-primary text-white rounded-2xl user-bubble p-4 shadow-sm text-sm leading-relaxed" style="max-width: 80%;">
+                    <p class="fw-semibold text-white-50 mb-1 small text-end">You</p>
+                    <p class="mb-0 text-break">${formatMessageText(text)}</p>
+                </div>
+                <div class="rounded-circle bg-slate-800 text-white d-flex align-items-center justify-content-center flex-shrink-0 shadow-sm fw-bold" style="width: 36px; height: 36px; font-size: 10px;">
+                    YOU
+                </div>
+            `;
+            chatMessages.appendChild(row);
+            scrollToBottom();
+        }
+
+        // Append AI Assistant Message Bubble
+        function appendAIMessage(text) {
+            const row = document.createElement('div');
+            row.className = 'd-flex mb-4 align-items-start gap-3';
+            row.innerHTML = `
+                <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center flex-shrink-0 shadow-sm" style="width: 36px; height: 36px;">
+                    <i class="bi bi-robot fs-6"></i>
+                </div>
+                <div class="bg-white border border-slate-200 rounded-2xl ai-bubble p-4 text-slate-800 shadow-sm text-sm leading-relaxed" style="max-width: 80%;">
+                    <p class="fw-semibold text-primary mb-1 small">Gemini Support</p>
+                    <p class="mb-0 text-break">${formatMessageText(text)}</p>
+                </div>
+            `;
+            chatMessages.appendChild(row);
+            scrollToBottom();
+        }
+
+        // Show/Hide Error
+        function showError(msg) {
+            errorMessageText.innerHTML = `<i class="bi bi-exclamation-triangle-fill me-1"></i> ${msg}`;
+            errorBanner.classList.remove('d-none');
+        }
+        function hideError() {
+            errorBanner.classList.add('d-none');
+        }
+
+        closeErrorBtn.addEventListener('click', hideError);
+
+        // Handle Send Message
+        async function sendMessage(messageText) {
+            const text = messageText || userInput.value.trim();
+            if (!text) return;
+
+            hideError();
+            appendUserMessage(text);
+            userInput.value = '';
+            userInput.focus();
+
+            // Set loading state
+            loadingIndicator.classList.remove('d-none');
+            sendBtn.disabled = true;
+            userInput.disabled = true;
+            scrollToBottom();
+
+            try {
+                const response = await fetch('/chat', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ message: text })
+                });
+
+                const data = await response.json();
+
+                if (response.ok && data.status === 'success') {
+                    appendAIMessage(data.response);
+                } else {
+                    const errorMsg = data.message || 'Sorry, I was unable to process your request. Please try again.';
+                    showError(errorMsg);
+                    appendAIMessage('Sorry, I was unable to process your request. Please try again.');
+                }
+            } catch (err) {
+                console.error('Network/Server error:', err);
+                showError('Network error connecting to the server. Please check your connection.');
+                appendAIMessage('Sorry, I am currently experiencing technical difficulties. Please try again later.');
+            } finally {
+                loadingIndicator.classList.add('d-none');
+                sendBtn.disabled = false;
+                userInput.disabled = false;
+                userInput.focus();
+                scrollToBottom();
+            }
+        }
+
+        // Form Submission
+        chatForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            sendMessage();
+        });
+
+        // Quick Suggestion Chips
+        suggestionChips.forEach(chip => {
+            chip.addEventListener('click', () => {
+                const prompt = chip.textContent.trim();
+                sendMessage(prompt);
+            });
+        });
+
+        // Clear Chat Function
+        clearChatBtn.addEventListener('click', async () => {
+            if (!confirm('Are you sure you want to clear the current conversation?')) {
+                return;
+            }
+
+            try {
+                await fetch('/clear', { method: 'POST' });
+            } catch (e) {
+                console.warn('Could not clear backend session:', e);
+            }
+
+            chatMessages.innerHTML = `
+                <div class="d-flex mb-4 align-items-start gap-3" id="welcome-message-row">
+                    <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center flex-shrink-0 shadow-sm" style="width: 36px; height: 36px;">
+                        <i class="bi bi-robot fs-6"></i>
+                    </div>
+                    <div class="bg-white border border-slate-200 rounded-2xl ai-bubble p-4 text-slate-800 shadow-sm" style="max-width: 80%;">
+                        <p class="fw-semibold text-primary mb-1 small">Gemini Support</p>
+                        <p class="mb-0 text-sm leading-relaxed">Conversation cleared. Hello! How can I help you today with your product questions, warranty information, orders, or support needs?</p>
+                    </div>
+                </div>
+            `;
+            hideError();
+            userInput.value = '';
+            userInput.focus();
+        });
+    </script>
+</body>
+</html>

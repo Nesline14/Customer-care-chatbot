@@ -1,0 +1,7 @@
+{
+  "name": "Flask Gemini AI Chatbot",
+  "description": "AI Customer Support Assistant powered by Google Gemini API, Python Flask, and Bootstrap 5.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
+
